@@ -70,6 +70,11 @@
       </div>
       <div class="feedback" id="fb"></div>`;
 
+    // Live controls inside clues (for example a slider) update their own output without a full redraw.
+    root.oninput = e => {
+      const el = e.target;
+      if (el && el.dataset && el.dataset.live && def.onLive) def.onLive(el.dataset.live, +el.value, root, api);
+    };
     root.onclick = e => {
       const cl = e.target.closest("[data-clue]");
       if (cl && !cl.disabled) {

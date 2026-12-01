@@ -29,8 +29,21 @@
       <text x="630" y="248" fill="#d9d2ff" font-size="13" text-anchor="end">days</text></svg></div>`;
   }
 
+  // What a given planet-to-star radius ratio does to the dip.
+  function o3Out(r, api) {
+    const t = o => tx(api, o);
+    const d = r * r;
+    return `<p class="readout">${t({ zh: "半径比", en: "ratio" })} ${r.toFixed(2)} · ${t({ zh: "凹陷", en: "dip" })} ${(d * 100).toFixed(2)}%</p>
+      ${plot(d)}
+      <p class="muted">${t({ zh: "试着把滑块拖到凹陷正好是 1%，看看半径比是多少。", en: "Drag the slider until the dip is exactly 1%. What is the radius ratio?" })}</p>`;
+  }
+
   const DEF = {
     key: "obs",
+    onLive: (id, v, root, api) => {
+      const out = root.querySelector(`[data-out="${id}"]`);
+      if (out && id === "o3") out.innerHTML = o3Out(v / 100, api);
+    },
     minClues: 2,
     brief: {
       zh: "这颗星每隔一会儿就会暗一下。是什么造成的？你来判断，再用证据检验。",
@@ -57,6 +70,10 @@
       },
       {
         id: "o3", title: { zh: "凹陷的深度", en: "How deep each dip is" },
+        visual: api => `<div class="live">
+          <label class="muted" for="o3r">${tx(api, { zh: "调一调行星的半径比", en: "Tune the planet's radius ratio" })}</label>
+          <input id="o3r" class="slider" type="range" min="2" max="20" step="1" value="10" data-live="o3">
+          <div data-out="o3">${o3Out(0.10, api)}</div></div>`,
         body: { zh: "凹陷约 1%。对太阳类恒星，1% 大约对应行星半径是恒星的十分之一，接近木星的大小。两颗星互相遮挡时，常见的深度要大得多。", en: "Each dip is about 1%. For a Sun-like star, 1% corresponds to a planet with a radius about a tenth of the star's, roughly Jupiter's size. Eclipsing stars often dim by much more." }
       },
       {

@@ -16,8 +16,8 @@ const api = {
 };
 
 const HALL = {
-  zh: { title: "时间的证据", sub: "三个房间，三种看见过去的方法。选一扇门进去。", hint: "每个房间有几关，过一关，下一关才会亮起来。", enter: "进去", back: "← 回大厅" },
-  en: { title: "The Evidence of Time", sub: "Three rooms, three ways to see the past. Pick a door.", hint: "Each room has a few levels. Pass one and the next lights up.", enter: "Enter", back: "← Back to hall" }
+  zh: { title: "时间的证据", sub: "三个房间，三种看见过去的方法。选一扇门进去。", how: "每个房间是一个案件：看线索，做判断，再检查证据。没有唯一答案，但结论必须和证据对得上。", enter: "进去", back: "← 回大厅" },
+  en: { title: "The Evidence of Time", sub: "Three rooms, three ways to see the past. Pick a door.", how: "Each room is one case: examine clues, make a claim, then check it against the evidence. There is no single answer, but a claim must match its evidence.", enter: "Enter", back: "← Back to hall" }
 };
 
 // Layered dusk hills for the hall banner.
@@ -42,6 +42,13 @@ function renderTop() {
   const lb = $("lang"); if (lb) lb.textContent = state.lang === "zh" ? "English" : "中文";
 }
 
+// Progress badge on each door: how many cases in that room are closed (state.done keys look like "scr:case").
+function doneBadge(id) {
+  const prefix = { scriptorium: "scr:", observatory: "obs:", museum: "mus-" }[id];
+  const n = Object.keys(state.done).filter(k => prefix && k.startsWith(prefix)).length;
+  return n ? ` <span class="pill">✓ ${n}</span>` : "";
+}
+
 function showHub() {
   state.scene = null;
   const L = HALL[state.lang];
@@ -54,12 +61,12 @@ function showHub() {
     <div class="doors">${Object.entries(SCENES).map(([id, s]) => `
       <article class="card door" data-scene="${id}">
         <div class="door-art">${ART.roomView(id)}</div>
-        <h3>${s.name[state.lang]}</h3>
+        <h3>${s.name[state.lang]}${doneBadge(id)}</h3>
         <p>${s.blurb[state.lang]}</p>
         <button class="btn hot">${L.enter}</button>
       </article>`).join("")}
     </div>
-    <p class="hint" style="color:#fff3e4;text-shadow:0 2px 10px rgba(42,22,64,.4)">${L.hint}</p>`;
+    <p class="hint" style="color:#fff3e4;text-shadow:0 2px 10px rgba(42,22,64,.4)">${L.how}</p>`;
   renderTop();
 }
 
